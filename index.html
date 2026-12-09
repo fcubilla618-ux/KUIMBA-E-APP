@@ -7,7 +7,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Kuimba'e Style v3.13 · Productos y ventas</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <title>Kuimba'e Style v3.14.9 · Confirmación de turnos</title>
   <style>
     :root {
       --bg:#030609; --panel:#081018; --panel-2:#0d1822; --text:#f7fbff;
@@ -116,6 +119,8 @@
     #screenCash .section-title p{max-width:34ch}
     #screenCash .cash-note{display:none}
     .cash-picker-grid{gap:10px}
+    .cash-picker-group-label{grid-column:1/-1;margin:10px 2px 1px;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}
+    .cash-picker-group-label:first-child{margin-top:1px}
     .cash-picker-card{min-height:86px;display:grid;grid-template-columns:64px 1fr;align-items:center;overflow:hidden;border-radius:18px;box-shadow:none}
     .cash-picker-visual{width:64px;height:100%;min-height:86px;background:radial-gradient(circle,rgba(41,174,232,.14),transparent 62%),#061019}
     .cash-picker-icon{width:42px;height:42px;border-radius:14px}
@@ -833,6 +838,21 @@
     .backup-restore-actions button{width:100%;min-height:47px}
     body.exit-dialog-open{overflow:hidden}
 
+    /* v3.14.5: pantalla de salida realista para PWA, sin dejar la app operativa detrás */
+    #exitFinished[hidden]{display:none!important}
+    #exitFinished{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;
+      padding:calc(22px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+      min-height:100dvh;background:#101113;color:#f3efe8;text-align:center;overflow:auto}
+    .exit-finished-content{width:min(100%,390px)}
+    .exit-finished-mark{width:78px;height:78px;margin:0 auto 22px;display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.17);border-radius:23px;background:#232528;font-size:36px}
+    #exitFinished h2{margin:0 0 10px;font-size:25px;color:#f1e8dc;line-height:1.2}
+    #exitFinished p{margin:0 0 23px;color:#b8bbbd;font-size:14px;line-height:1.65}
+    #exitFinished .primary-btn{width:100%;margin-bottom:14px}
+    #exitFinished small{display:block;color:#95999d;font-size:12px;line-height:1.6}
+    body.exit-finished{overflow:hidden}
+
+
     /* KUIMBA'E STYLE v3.8 — ENTREGA LIMPIA / RESTABLECIMIENTO SEGURO */
     .reset-system-card{border-color:rgba(255,255,255,.21);background:linear-gradient(145deg,#202225,#111214)}
     .reset-system-card .section-title{margin-bottom:10px}
@@ -904,16 +924,193 @@
 .cash-product-tag{display:inline-block;margin-left:5px;font-size:10px;color:#e8e8e5;font-weight:850}
 @media(min-width:640px){.products-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-card-image{height:145px}}
 @media(max-width:360px){.product-toolbar{grid-template-columns:1fr}.product-summary strong{font-size:13px}.product-card-main{padding:9px 8px 4px}.product-card-actions{padding:8px;gap:5px}}
-</style>
-  <!-- Kuimba'e Style PWA: instalación, icono de marca y modo sin conexión -->
-  <meta name="application-name" content="Kuimba'e Style" />
-  <meta name="description" content="Sistema de gestión para barbería: turnos, clientes, servicios, productos y caja." />
-  <meta name="color-scheme" content="dark" />
-  <meta name="apple-mobile-web-app-title" content="Kuimba'e Style" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+
+/* v3.14 · editor táctil de fotografías y gestión de barberos */
+.barber-tile{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:21px;background:#1b1d20}
+.barber-tile .barber-card{display:block;width:100%;border:0;border-radius:0;box-shadow:none}
+.barber-tile .barber-card:active{transform:scale(.99)}
+.barber-tile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px;border-top:1px solid rgba(255,255,255,.10)}
+.barber-tile-actions button{padding:10px 6px;min-height:42px;font-size:12px}
+.photo-inline-preview{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.photo-inline-preview .photo-thumb{width:86px;height:86px;flex-shrink:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;display:grid;place-items:center;background:#151719;font-size:32px}
+.photo-inline-preview .photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-preview-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.photo-preview-actions button{min-height:38px;padding:8px 12px;font-size:12px}
+/* v3.14.1: editor siempre encima del formulario de productos y barberos */
+#photoEditorModal{z-index:140}
+.photo-editor-modal{width:min(100%,470px);max-height:min(94dvh,850px);overscroll-behavior:contain}
+.photo-editor-area{position:relative;overflow:hidden;max-width:390px;width:100%;aspect-ratio:1;margin:0 auto 12px;border:1px solid rgba(255,255,255,.16);border-radius:19px;background:#0b0d10;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.photo-editor-area:active{cursor:grabbing}
+.photo-editor-area canvas{display:block;width:100%;height:100%;touch-action:none;pointer-events:none}
+.photo-editor-area::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.2);border-radius:19px;pointer-events:none}
+.photo-editor-tip{color:var(--muted);font-size:12px;text-align:center;line-height:1.5;margin:0 0 10px}
+.photo-editor-zoom{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:12px 0 15px;color:var(--text);font-size:13px}
+.photo-editor-zoom input{width:100%;accent-color:#efe7dc;touch-action:auto}
+.photo-editor-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photo-editor-buttons button{min-width:0}
+@media(max-width:430px){.photo-editor-modal{padding:13px}.photo-editor-area{width:min(100%,min(56dvh,390px))}.barber-tile-actions{gap:6px;padding:7px}}
+
+.client-manage-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 9px}
+.client-manage-actions button{width:100%;min-height:42px;font-size:12px}
+.client-edit-help,.client-delete-message{color:var(--muted);font-size:13px;line-height:1.55;margin:8px 0 17px}
+@media(max-width:360px){.client-manage-actions{grid-template-columns:1fr}}
+
+
+/* ==============================================================
+   KUIMBA'E STYLE v3.14.6 — TABLET 11" RESPONSIVE
+   11" vertical / horizontal. Se mantiene la distribución del móvil.
+   ============================================================== */
+@media (min-width:700px) and (min-height:550px) {
+  :root { --tablet-pad:clamp(20px,2.5vw,36px); }
+  html { font-size:16px; }
+  body { min-height:100dvh; }
+  .app {
+    width:100%; max-width:none; min-height:100dvh;
+    margin:0 auto;
+    padding:calc(16px + env(safe-area-inset-top)) var(--tablet-pad)
+            calc(28px + env(safe-area-inset-bottom));
+  }
+  .app>main { width:100%; min-width:0; }
+  .topbar {
+    margin:calc(-16px - env(safe-area-inset-top)) calc(-1 * var(--tablet-pad)) 24px;
+    padding:calc(14px + env(safe-area-inset-top)) var(--tablet-pad) 16px;
+    gap:19px; min-height:92px;
+  }
+  .badge-logo{width:66px;height:66px;}
+  .brand h1{font-size:clamp(28px,3.3vw,39px);}
+  .brand p{font-size:11px;}
+  .back-btn{width:50px;height:50px;flex-shrink:0;}
+  .section-title{margin:4px 0 18px;}
+  .section-title h2{font-size:clamp(23px,2.5vw,30px);}
+  .section-title p{font-size:14px;}
+  .screen{min-width:0;}
+  .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;min-height:clamp(500px,72dvh,850px);grid-auto-rows:minmax(0,1fr);}
+  .menu-card{min-height:118px;padding:20px;grid-template-columns:60px 1fr auto;gap:17px;}
+  .menu-icon{width:60px;height:60px;}
+  .menu-card strong{font-size:20px;}
+  .menu-card small{font-size:13px;}
+  .barbers-grid{grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:15px;}
+  .barber-photo{height:clamp(170px,21vw,255px);}
+  .barber-tile-actions button{min-height:46px;font-size:13px;}
+  .services-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .service-card{min-width:0;align-content:start;}
+  .clients-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;}
+  .client-tools{padding:20px;}
+  .client-filter-tabs{flex-wrap:wrap;}
+  .client-filter-btn{min-height:44px;font-size:12px;}
+  .products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;}
+  .product-card-image{height:clamp(155px,19vw,205px);}
+  .product-card-main{padding:15px 15px 6px;}  .product-card h3{font-size:24px;}
+  .product-card-price{font-size:20px;}
+  .product-card-actions button{min-height:45px;font-size:12px;}
+  .product-summary{gap:14px;margin-bottom:18px;}
+  .product-summary>div{padding:19px 20px;}
+  .product-summary span{font-size:12px;}
+  .product-summary strong{font-size:23px;}
+  .product-toolbar{gap:14px;grid-template-columns:minmax(0,1fr) auto;}
+  .product-toolbar .primary-btn{min-width:154px;}
+  .cash-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;}
+  .cash-picker-card{min-height:105px;grid-template-columns:84px 1fr;}
+  .cash-picker-visual{width:84px;min-height:105px;height:100%;}
+  .cash-picker-content strong{font-size:18px;}
+  .cash-picker-content small{font-size:13px;}
+  .cash-summary-grid.cash-simple{grid-template-columns:1.4fr 1fr;gap:14px;}
+  .cash-summary-grid.cash-simple .cash-stat{padding:21px;min-height:105px;}
+  .cash-summary-grid.cash-simple .cash-stat strong{font-size:clamp(24px,3.4vw,34px);}
+  .cash-period-tabs{gap:11px;}
+  .cash-period-btn{min-height:49px;font-size:13px;}
+  .cash-details-toggle{min-height:50px;}
+  .cash-entry{padding:17px;}
+  .cash-entry strong{font-size:15px;}
+  .agenda-head{grid-template-columns:88px 1fr;padding:18px;}
+  .agenda-avatar{width:88px;height:88px;}
+  .agenda-head h2{font-size:26px;}
+  .card{padding:22px;}
+  .calendar-grid,.weekdays{gap:9px;}
+  .calendar-grid .day{aspect-ratio:auto;height:clamp(56px,6.5dvh,78px);font-size:17px;}
+  .weekdays span{font-size:14px;}
+  .calendar-head h3{font-size:23px;}
+  .slots-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;}
+  .slot-btn{min-height:58px;font-size:16px;}
+  .filter-btn{min-height:44px;font-size:12px;}
+  #appointmentForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:17px;}
+  #appointmentForm>.field:has(textarea),#appointmentForm>.actions{grid-column:1/-1;}
+  .field input,.field select,.field textarea{min-height:52px;font-size:16px;}
+  .field textarea{min-height:110px;}
+  .primary-btn,.secondary-btn,.danger-btn{min-height:49px;}
+  .client-stats-grid{gap:14px;}
+  .client-stat{padding:19px;}
+  .client-stat strong{font-size:21px;}
+  .client-manage-actions button{min-height:49px;}
+  .modal{width:min(100%,570px);max-height:min(90dvh,950px);padding:24px;}
+  .photo-editor-modal{width:min(100%,570px);max-height:93dvh;}
+  .photo-editor-area{max-width:min(430px,52dvh);}
+  .status-preview-modal{width:min(100%,560px);}
+  .status-preview-img{max-height:58dvh;}
+  .product-photo-row{grid-template-columns:110px minmax(0,1fr);}
+  .product-photo-preview{height:110px;}
+  .photo-inline-preview .photo-thumb{width:110px;height:110px;}
+  .modal-backdrop{padding:24px;}
+  #exitFinished{min-height:100dvh;}
+}
+@media (min-width:1024px) and (min-height:550px) and (orientation:landscape) {
+  .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .menu-card{min-height:134px;}
+  .barbers-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));}
+  .products-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .product-sales-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .cash-picker-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+  .settings-stack{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:17px;}
+  .settings-card{min-width:0;}
+  .services-list{grid-template-columns:repeat(3,minmax(0,1fr));}
+  #slotsStep.active{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:20px;}
+  #slotsStep>.card{min-width:0;}
+  #slotsStep>.appointments{min-width:0;margin-top:0;padding:18px;border:1px solid var(--border);border-radius:22px;background:#1a1c1f;max-height:calc(100dvh - 165px);overflow-y:auto;overscroll-behavior:contain;}
+  #slotsStep .slots-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+  #screenCashDetail .cash-details-panel.open #cashEntriesList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  #screenCashDetail .cash-entry{margin-bottom:0;}
+  .calendar-grid .day{height:clamp(54px,7dvh,75px);}
+}
+/* Tablet pequeña en vertical: no imitar el formato de un teléfono estrecho. */
+@media (min-width:700px) and (max-width:1023px) and (min-height:550px) {
+  .settings-stack{grid-template-columns:1fr;}
+}
+
+/* v3.14.7 — acceso explícito de salida en el menú, para Android y tablets */
+#exitHomeBtn{display:none;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;
+  height:44px;min-width:44px;padding:0 12px;border-radius:14px;
+  color:#f1e8dc;border:1px solid rgba(255,255,255,.17);
+  background:linear-gradient(145deg,#24272a,#151719);font-size:13px;font-weight:850;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#exitHomeBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;
+ stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+#exitHomeBtn:active{transform:scale(.97)}
+@media(max-width:430px){#exitHomeBtn{min-width:44px;padding:0 11px}#exitHomeBtn .exit-label{display:none}}
+
+
+    /* v3.14.9 · Perfil y recordatorios con confirmación */
+    .appointment-profile-actions{margin-top:9px}
+    .appointment-profile-actions button{width:100%;min-height:40px;font-size:12px}
+    .client-appointment-reminder{margin:0 0 13px;padding:15px;box-shadow:none}
+    .client-appointment-reminder[hidden]{display:none!important}
+    .client-appointment-reminder .section-title{margin:0 0 9px}
+    .client-appointment-reminder .section-title h2{font-size:17px}
+    .client-appointment-reminder .section-title p{font-size:12px;line-height:1.45}
+    .client-appointment-reminder .reminder-details{padding:10px 12px;margin-bottom:11px;
+      border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#141618;
+      color:#d7d7d3;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+    .client-appointment-reminder .reminder-details strong{color:#f1e8dc}
+    .client-appointment-reminder .reminder-help{margin:8px 0 0;color:#aeb0b2;font-size:11px;line-height:1.5}
+    .client-appointment-reminder button{width:100%}
+    .appointment-reminder-modal{width:min(100%,490px)}
+    .appointment-reminder-modal .field textarea{min-height:185px;line-height:1.6;resize:vertical}
+    .appointment-reminder-modal .reminder-recipient{margin:0 0 14px;padding:11px 12px;
+      border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#17191b;
+      color:#deded9;font-size:12px;line-height:1.6}
+    .appointment-reminder-modal .reminder-modal-help{margin:4px 0 0;color:#aeb0b2;font-size:11px;line-height:1.6}
+    .appointment-reminder-modal .reminder-copy{margin-top:9px;width:100%;min-height:40px}
+    @media(max-width:430px){.appointment-reminder-modal .actions{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
@@ -948,6 +1145,10 @@
     <button id="backBtn" class="back-btn" type="button" aria-label="Volver" onclick="goBack()">‹</button>
     <div class="badge-logo" role="img" aria-label="Logo Kuimba'e Style"><img src="data:image/jpeg;base64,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" alt="Logo Kuimba'e Style"></div>
     <div class="brand"><h1>KUIMBA'E STYLE</h1><p id="screenSubtitle">Sistema de barbería</p></div>
+    <button id="exitHomeBtn" type="button" aria-label="Salir de Kuimba'e Style" title="Salir" onclick="openExitConfirmModal()">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="m15 7 5 5-5 5M20 12H9"/></svg>
+      <span class="exit-label">Salir</span>
+    </button>
   </header>
   <main>
     <section id="screenHome" class="screen active">
@@ -972,7 +1173,7 @@
         <button class="primary-btn" type="button" onclick="openProductForm()">＋ Agregar</button>
       </div>
       <div id="productsGrid" class="products-grid"></div>
-      <div class="section-title" style="margin-top:23px"><div><h2>Últimas ventas</h2><p>Se registran también en Caja general.</p></div></div>
+      <div class="section-title" style="margin-top:23px"><div><h2>Últimas ventas</h2><p>Se registran en Caja de productos y Caja general.</p></div></div>
       <div id="productSalesList" class="product-sales-list"></div>
     </section>
     <section id="screenServices" class="screen">
@@ -998,6 +1199,13 @@
     <section id="screenClientDetail" class="screen">
       <div id="clientDetailHead" class="client-detail-head"></div>
       <div id="clientReminder" class="client-reminder"></div>
+
+      <div id="clientAppointmentReminder" class="card client-appointment-reminder" hidden>
+        <div class="section-title"><div><h2>Recordatorio de turno</h2><p>Confirmá la asistencia por WhatsApp.</p></div></div>
+        <div id="clientAppointmentReminderInfo" class="reminder-details"></div>
+        <button class="primary-btn" type="button" onclick="openAppointmentReminder()">✉ Enviar recordatorio</button>
+        <p id="clientAppointmentReminderHelp" class="reminder-help"></p>
+      </div>
       <div class="client-stats-grid">
         <div class="client-stat"><span>Visitas atendidas</span><strong id="clientVisitCount">0</strong></div>
         <div class="client-stat"><span>Última visita</span><strong id="clientLastVisit">—</strong></div>
@@ -1007,6 +1215,10 @@
         <div class="section-title"><div><h2>Notas del cliente</h2><p>Preferencias, estilo de corte o detalles útiles.</p></div></div>
         <div class="field"><textarea id="clientNotesInput" placeholder="Ej.: Prefiere tijera arriba, degradado bajo, turno temprano..."></textarea></div>
         <button class="primary-btn client-notes-save" type="button" onclick="saveClientNotes()">Guardar notas</button>
+      </div>
+      <div class="client-manage-actions">
+        <button class="secondary-btn" type="button" onclick="openClientEdit()">✎ Editar cliente</button>
+        <button class="danger-btn" type="button" onclick="openClientDelete()">Eliminar cliente</button>
       </div>
       <div class="client-detail-actions">
         <button id="clientWhatsAppBtn" class="secondary-btn" type="button" onclick="contactCurrentClient()">WhatsApp</button>
@@ -1119,7 +1331,7 @@
     </section>
 
     <section id="screenCash" class="screen">
-      <div class="section-title"><div><h2>Caja</h2><p>Elegí una caja para ver sus resultados.</p></div></div>
+      <div class="section-title"><div><h2>Caja</h2><p>Barberos, productos y caja general.</p></div></div>
       <div id="cashPickerGrid" class="cash-picker-grid"></div>
     </section>
     <section id="screenCashDetail" class="screen">
@@ -1189,7 +1401,39 @@
   </main>
 </div>
 <div id="serviceModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3 id="serviceModalTitle">Nuevo servicio</h3><button class="close-btn" type="button" onclick="closeServiceModal()">×</button></div><form id="serviceForm"><input id="serviceId" type="hidden"><div class="field"><label for="serviceName">Nombre del servicio</label><input id="serviceName" type="text" autocomplete="off" placeholder="Ejemplo: Corte degradado" required></div><div class="two-col"><div class="field"><label for="servicePrice">Precio (Gs.)</label><input id="servicePrice" type="number" min="0" step="1000" inputmode="numeric" placeholder="50000" required></div><div class="field"><label for="serviceDuration">Duración</label><select id="serviceDuration" required><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60" selected>1 hora</option><option value="90">1 hora 30 min</option><option value="120">2 horas</option></select></div></div><div class="field"><label for="serviceDescription">Descripción</label><textarea id="serviceDescription" placeholder="Detalles opcionales"></textarea></div><div class="actions"><button class="secondary-btn" type="button" onclick="closeServiceModal()">Cancelar</button><button class="primary-btn" type="submit">Guardar servicio</button></div></form></div></div>
-<div id="barberModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>Agregar barbero</h3><button class="close-btn" type="button" onclick="closeBarberModal()">×</button></div><form id="barberForm"><div class="field"><label for="barberName">Nombre</label><input id="barberName" type="text" autocomplete="off" placeholder="Ejemplo: Walter" required></div><div class="field"><label for="barberRole">Descripción</label><input id="barberRole" type="text" autocomplete="off" placeholder="Ejemplo: Barbero principal"></div><div class="field"><label for="barberPhoto">Foto</label><input id="barberPhoto" type="file" accept="image/*"></div><div class="actions"><button class="secondary-btn" type="button" onclick="closeBarberModal()">Cancelar</button><button class="primary-btn" type="submit">Guardar barbero</button></div></form></div></div>
+
+
+<div id="appointmentReminderModal" class="modal-backdrop" role="presentation">
+  <div class="modal appointment-reminder-modal" role="dialog" aria-modal="true" aria-labelledby="appointmentReminderTitle">
+    <div class="modal-head"><h3 id="appointmentReminderTitle">Confirmar turno por WhatsApp</h3><button class="close-btn" type="button" onclick="closeAppointmentReminder()" aria-label="Cerrar">×</button></div>
+    <p id="appointmentReminderRecipient" class="reminder-recipient"></p>
+    <div class="field"><label for="appointmentReminderMessage">Mensaje para WhatsApp (editable)</label><textarea id="appointmentReminderMessage" rows="8" spellcheck="true" placeholder="Escribí tu recordatorio"></textarea></div>
+    <p class="reminder-modal-help">El mensaje incluye automáticamente la fecha y la hora del turno, y solicita su confirmación. Podés editarlo antes de abrir WhatsApp; el envío se realiza desde allí.</p>
+    <div class="actions"><button class="secondary-btn" type="button" onclick="closeAppointmentReminder()">Cancelar</button><button id="appointmentReminderSendBtn" class="primary-btn" type="button" onclick="sendAppointmentReminder()">Abrir WhatsApp ↗</button></div>
+    <button class="secondary-btn reminder-copy" type="button" onclick="copyAppointmentReminder()">Copiar mensaje</button>
+  </div>
+</div>
+<div id="clientEditModal" class="modal-backdrop" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clientEditTitle">
+    <div class="modal-head"><h3 id="clientEditTitle">Editar cliente</h3><button class="close-btn" type="button" onclick="closeClientEdit()" aria-label="Cerrar">×</button></div>
+    <form id="clientEditForm">
+      <div class="field"><label for="clientEditName">Nombre</label><input id="clientEditName" maxlength="100" type="text" autocomplete="name" required></div>
+      <div class="field"><label for="clientEditPhone">Teléfono (opcional)</label><input id="clientEditPhone" maxlength="30" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej.: 0981 123456"></div>
+      <p class="client-edit-help">Los cambios se aplicarán a los turnos del cliente y a su nombre en los movimientos de Caja, sin cambiar los importes.</p>
+      <div class="actions"><button class="secondary-btn" type="button" onclick="closeClientEdit()">Cancelar</button><button class="primary-btn" id="clientEditSave" type="submit">Guardar cambios</button></div>
+    </form>
+  </div>
+</div>
+<div id="clientDeleteModal" class="modal-backdrop" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clientDeleteTitle">
+    <div class="modal-head"><h3 id="clientDeleteTitle">Eliminar cliente</h3><button class="close-btn" type="button" onclick="closeClientDelete()" aria-label="Cerrar">×</button></div>
+    <p id="clientDeleteDescription" class="client-delete-message"></p>
+    <div class="actions"><button class="secondary-btn" type="button" onclick="closeClientDelete()">Cancelar</button><button class="danger-btn" type="button" onclick="confirmDeleteClient()">Eliminar cliente</button></div>
+  </div>
+</div>
+<div id="barberModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3 id="barberModalTitle">Agregar barbero</h3><button class="close-btn" type="button" onclick="closeBarberModal()">×</button></div><form id="barberForm"><div class="field"><label for="barberName">Nombre</label><input id="barberName" type="text" autocomplete="off" placeholder="Ejemplo: Walter" required></div><div class="field"><label for="barberRole">Descripción</label><input id="barberRole" type="text" autocomplete="off" placeholder="Ejemplo: Barbero principal"></div><div class="field"><label for="barberPhoto">Foto</label><input id="barberPhoto" type="file" accept="image/*" onchange="selectPhotoForEditor(this,'barber')"></div><div class="photo-inline-preview"><div id="barberPhotoBox" class="photo-thumb">👤</div><div class="photo-preview-actions"><button class="secondary-btn" type="button" onclick="adjustCurrentPhoto('barber')">✥ Ajustar foto</button><button class="secondary-btn" type="button" onclick="removeCurrentPhoto('barber')">Quitar foto</button></div></div><div class="actions"><button class="secondary-btn" type="button" onclick="closeBarberModal()">Cancelar</button><button class="primary-btn" id="barberSaveBtn" type="submit">Guardar barbero</button></div></form></div></div>
+<div id="barberDeleteModal" class="modal-backdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="barberDeleteTitle"><div class="modal-head"><h3 id="barberDeleteTitle">Eliminar barbero</h3><button class="close-btn" type="button" onclick="closeBarberDelete()">×</button></div><p id="barberDeleteMessage" style="color:var(--muted);line-height:1.55"></p><div class="actions"><button class="secondary-btn" type="button" onclick="closeBarberDelete()">Cancelar</button><button class="danger-btn" type="button" onclick="confirmDeleteBarber()">Eliminar</button></div></div></div>
+<div id="photoEditorModal" class="modal-backdrop" role="presentation"><div class="modal photo-editor-modal" role="dialog" aria-modal="true" aria-labelledby="photoEditorTitle"><div class="modal-head"><h3 id="photoEditorTitle">Ajustar fotografía</h3><button class="close-btn" type="button" onclick="closePhotoEditor()">×</button></div><div id="photoEditorArea" class="photo-editor-area"><canvas id="photoEditorCanvas" width="560" height="560"></canvas></div><p class="photo-editor-tip">Arrastrá con un dedo para mover · pellizcá con dos dedos para acercar o alejar</p><label class="photo-editor-zoom" for="photoEditorZoom"><span>−</span><input id="photoEditorZoom" type="range" min="1" max="4" step="0.01" value="1" oninput="setPhotoEditorZoom(this.value)" aria-label="Zoom de imagen"><span>＋</span></label><div class="photo-editor-buttons"><button class="secondary-btn" type="button" onclick="resetPhotoEditor()">Centrar</button><button class="primary-btn" type="button" onclick="applyPhotoEditor()">✓ Usar esta foto</button></div></div></div>
 <div id="statusShareOptionsModal" class="modal-backdrop"><div class="modal status-share-options-modal"><div class="modal-head"><h3>Compartir disponibilidad</h3><button class="close-btn" type="button" onclick="closeStatusShareOptions()">×</button></div><p class="status-share-intro">Elegí cómo querés generar el estado de WhatsApp. Los días pasados no se incluyen.</p><div class="status-share-mode-tabs"><button id="statusShareAutoBtn" class="status-share-mode-btn active" type="button" onclick="setStatusShareMode('auto')">Automático</button><button id="statusShareCustomBtn" class="status-share-mode-btn" type="button" onclick="setStatusShareMode('custom')">Personalizado</button></div><div id="statusShareModeHelp" class="status-share-help"></div><div id="statusShareDays" class="status-share-days"></div><div class="status-share-options-actions"><button class="secondary-btn" type="button" onclick="closeStatusShareOptions()">Cancelar</button><button class="primary-btn" type="button" onclick="generateStatusShare()">Generar imagen</button></div></div></div>
 <div id="statusPreviewModal" class="modal-backdrop"><div class="modal status-preview-modal"><div class="modal-head"><h3>Vista previa del estado</h3><button class="close-btn" type="button" onclick="closeStatusPreview()">×</button></div><div class="status-preview-box"><img id="statusPreviewImg" class="status-preview-img" alt="Vista previa de horarios para estado de WhatsApp"></div><div id="statusPreviewPager" class="status-preview-pager" hidden><button id="statusPagePrev" type="button" class="secondary-btn" onclick="changeStatusPreviewPage(-1)">‹ Anterior</button><span id="statusPageLabel">Imagen 1 de 1</span><button id="statusPageNext" type="button" class="secondary-btn" onclick="changeStatusPreviewPage(1)">Siguiente ›</button></div><p id="statusPreviewNote" class="status-preview-note">En Acode podés guardar la imagen. Cuando la app esté instalada como PWA desde HTTPS, también podrás usar el botón Compartir.</p><div class="status-preview-actions"><button class="secondary-btn" type="button" onclick="saveStatusPreview()">Guardar imagen</button><button id="statusPreviewShareBtn" class="primary-btn status-preview-share" type="button" onclick="shareStatusPreview()">Compartir</button></div></div></div>
 
@@ -1223,6 +1467,17 @@
     <div class="exit-confirm-actions"><button class="secondary-btn" type="button" onclick="closeExitConfirmModal()">Cancelar</button><button class="primary-btn" id="exitConfirmYes" type="button" onclick="confirmExitKuimbae()">Salir</button></div>
   </div>
 </div>
+
+<!-- Si Android/Chrome no permite cerrar una PWA por código, este panel impide seguir en el sistema. -->
+<div id="exitFinished" hidden role="dialog" aria-modal="true" aria-labelledby="exitFinishedTitle" aria-describedby="exitFinishedDescription">
+  <div class="exit-finished-content">
+    <div class="exit-finished-mark" aria-hidden="true">✂</div>
+    <h2 id="exitFinishedTitle">Saliste del sistema</h2>
+    <p id="exitFinishedDescription">La pantalla de trabajo quedó cerrada. Tus turnos, productos y movimientos siguen guardados.</p>
+    <button id="exitReopenBtn" type="button" class="primary-btn" onclick="reopenKuimbae()">Volver a ingresar</button>
+    <small>Para cerrar completamente la ventana, usá el botón o gesto Inicio de tu celular. Algunos navegadores no permiten que una página cierre su propia ventana.</small>
+  </div>
+</div>
 <div id="restoreConfirmModal" class="modal-backdrop" role="presentation">
   <div class="modal exit-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="restoreConfirmTitle" aria-describedby="restoreConfirmDescription">
     <div class="modal-head"><h3 id="restoreConfirmTitle">Restaurar respaldo</h3><button class="close-btn" type="button" onclick="cancelRestoreBackup()" aria-label="Cancelar restauración">×</button></div>
@@ -1235,9 +1490,9 @@
     <div class="modal-head"><h3 id="productFormTitle">Nuevo producto</h3><button class="close-btn" type="button" onclick="closeProductForm()" aria-label="Cerrar">×</button></div>
     <form id="productForm">
       <input id="productId" type="hidden">
-      <div class="product-photo-row"><div id="productPhotoBox" class="product-photo-preview">✂</div><div class="field" style="margin:0;min-width:0"><label for="productPhotoFile">Foto del producto (opcional)</label><input id="productPhotoFile" type="file" accept="image/*" onchange="previewProductPhoto(this)"><small style="color:var(--muted)">La imagen se optimiza al guardar.</small></div></div>
+      <div class="product-photo-row"><div id="productPhotoBox" class="product-photo-preview">✂</div><div class="field" style="margin:0;min-width:0"><label for="productPhotoFile">Foto del producto (opcional)</label><input id="productPhotoFile" type="file" accept="image/*" onchange="previewProductPhoto(this)"><small style="color:var(--muted)">Podés arrastrar y hacer zoom antes de guardar.</small></div></div><div class="photo-preview-actions" style="margin:0 0 13px"><button class="secondary-btn" type="button" onclick="adjustCurrentPhoto('product')">✥ Ajustar foto</button><button class="secondary-btn" type="button" onclick="removeCurrentPhoto('product')">Quitar foto</button></div>
       <div class="field"><label for="productName">Nombre del producto</label><input id="productName" type="text" maxlength="100" placeholder="Ej.: Cera mate" required></div>
-      <div class="field"><label for="productCategory">Categoría</label><select id="productCategory" required><option>Tinte de barba</option><option>Gel</option><option>Cera</option><option>Perfume</option><option>Aceite para barba</option><option>Otro</option></select></div>
+      <div class="field"><label for="productCategory">Categoría</label><select id="productCategory" required><option>Tinte de barba</option><option>Gel</option><option>Cera</option><option>Refrigerios</option><option>Perfumes</option><option>Aceite para barba</option><option>Otro</option></select></div>
       <div class="two-col"><div class="field"><label for="productCost">Precio de costo (Gs.)</label><input id="productCost" type="number" min="0" step="1" inputmode="numeric" required></div><div class="field"><label for="productPrice">Precio de venta (Gs.)</label><input id="productPrice" type="number" min="0" step="1" inputmode="numeric" required></div></div>
       <div class="field"><label for="productStockInput">Unidades en stock</label><input id="productStockInput" type="number" min="0" step="1" inputmode="numeric" required></div>
       <div class="actions"><button class="secondary-btn" type="button" onclick="closeProductForm()">Cancelar</button><button class="primary-btn" id="productSaveBtn" type="submit">Guardar</button></div>
@@ -1288,7 +1543,7 @@ let products=loadData(STORAGE_PRODUCTS,[]),productQuery='',productPhotoDraft='',
 if(!Array.isArray(products))products=[];
 const DEFAULT_LOGO_SRC=document.querySelector('.badge-logo img')?.src||'';
 let settingsLogoDraft=null;
-let currentBarberId=null,selectedDate='',selectedTime='',viewMonth=startOfMonth(new Date()),appointmentFilter='todos',cashScope='general',cashDate=localISO(),cashPeriod='today',cashCustomStart=localISO(),cashCustomEnd=localISO(),cashDetailsOpen=false,clientFilter='todos',clientSearch='',currentClientKey='';
+let currentBarberId=null,selectedDate='',selectedTime='',viewMonth=startOfMonth(new Date()),appointmentFilter='todos',cashScope='general',cashDate=localISO(),cashPeriod='today',cashCustomStart=localISO(),cashCustomEnd=localISO(),cashDetailsOpen=false,clientFilter='todos',clientSearch='',currentClientKey='',currentClientAppointmentId='',activeReminderAppointmentId='';
 const screens={products:document.getElementById('screenProducts'),home:document.getElementById('screenHome'),services:document.getElementById('screenServices'),clients:document.getElementById('screenClients'),clientdetail:document.getElementById('screenClientDetail'),settings:document.getElementById('screenSettings'),cash:document.getElementById('screenCash'),cashdetail:document.getElementById('screenCashDetail'),barbers:document.getElementById('screenBarbers'),agenda:document.getElementById('screenAgenda')};
 const steps={calendar:document.getElementById('calendarStep'),slots:document.getElementById('slotsStep'),form:document.getElementById('formStep')};
 const backBtn=document.getElementById('backBtn'),subtitle=document.getElementById('screenSubtitle'),dateInput=document.getElementById('dateInput'),timeInput=document.getElementById('timeInput'),appointmentForm=document.getElementById('appointmentForm'),barberForm=document.getElementById('barberForm'),serviceForm=document.getElementById('serviceForm');
@@ -1308,15 +1563,15 @@ function normalizeSettings(value){
 function localISO(date=new Date()){const d=new Date(date.getTime()-date.getTimezoneOffset()*60000);return d.toISOString().slice(0,10)}
 function startOfMonth(date){return new Date(date.getFullYear(),date.getMonth(),1)}
 function navigate(state,replace=false){const method=replace?'replaceState':'pushState';history[method](state,'',location.href);renderState(state)}
-function renderState(state){state=state||{screen:'home'};Object.values(screens).forEach(s=>s.classList.remove('active'));Object.values(steps).forEach(s=>s.classList.remove('active'));const screen=state.screen||'home';screens[screen].classList.add('active');backBtn.style.display=screen==='home'?'none':'grid';
+function renderState(state){state=state||{screen:'home'};Object.values(screens).forEach(s=>s.classList.remove('active'));Object.values(steps).forEach(s=>s.classList.remove('active'));const screen=state.screen||'home';screens[screen].classList.add('active');backBtn.style.display=screen==='home'?'none':'grid';document.getElementById('exitHomeBtn').style.display=screen==='home'?'flex':'none';
   if(screen==='home'){subtitle.textContent=settings.businessSubtitle||'Sistema de barbería'}
   if(screen==='products'){subtitle.textContent='Inventario y ventas';renderProducts()}
   if(screen==='services'){subtitle.textContent='Servicios y precios';renderServices()}
   if(screen==='clients'){subtitle.textContent='Clientes y seguimiento';renderClients()}
-  if(screen==='clientdetail'){currentClientKey=state.clientKey||currentClientKey;subtitle.textContent='Perfil del cliente';renderClientDetail()}
+  if(screen==='clientdetail'){currentClientKey=state.clientKey||currentClientKey;currentClientAppointmentId=state.appointmentId||'';subtitle.textContent='Perfil del cliente';renderClientDetail()}
   if(screen==='settings'){subtitle.textContent='Configuración';renderSettings()}
   if(screen==='cash'){subtitle.textContent='Elegir caja';renderCashPicker()}
-  if(screen==='cashdetail'){cashScope=state.scope||cashScope||'general';cashPeriod=state.period||cashPeriod||'today';cashCustomStart=state.start||cashCustomStart||localISO();cashCustomEnd=state.end||cashCustomEnd||localISO();subtitle.textContent=cashScope==='general'?'Caja general':cashBarberName(cashScope);renderCashDetail()}
+  if(screen==='cashdetail'){cashScope=state.scope||cashScope||'general';cashPeriod=state.period||cashPeriod||'today';cashCustomStart=state.start||cashCustomStart||localISO();cashCustomEnd=state.end||cashCustomEnd||localISO();subtitle.textContent=cashScope==='general'?'Caja general':cashScope==='productos'?'Caja de productos':cashBarberName(cashScope);renderCashDetail()}
   if(screen==='barbers'){subtitle.textContent='Seleccionar profesional';renderBarbers()}
   if(screen==='agenda'){
     currentBarberId=state.barberId||currentBarberId;selectedDate=state.date||'';selectedTime=state.time||'';renderAgendaHead();
@@ -1327,12 +1582,13 @@ function renderState(state){state=state||{screen:'home'};Object.values(screens).
   }
   window.scrollTo({top:0,behavior:'auto'});
 }
-function goBack(){history.back()}
+function goBack(){if(document.getElementById('screenHome').classList.contains('active')){openExitConfirmModal();return;}history.back()}
 function openBarbers(){navigate({screen:'barbers'})}
 function openServices(){navigate({screen:'services'})}
 function openProducts(){productQuery='';document.getElementById('productSearch').value='';navigate({screen:'products'})}
 function openClients(){clientSearch='';clientFilter='todos';navigate({screen:'clients'})}
 function openClientDetail(key){navigate({screen:'clientdetail',clientKey:key})}
+function openClientDetailForAppointment(id){const item=appointments.find(a=>a.id===id);if(!item)return;const key=clientKeyFromName(item.client);if(!getClientProfile(key)){showToast('La ficha del cliente está oculta');return}navigate({screen:'clientdetail',clientKey:key,appointmentId:item.id})}
 function openSettings(){navigate({screen:'settings'})}
 function openCash(){cashDate=localISO();cashScope='general';cashPeriod='today';cashDetailsOpen=false;navigate({screen:'cash'})}
 function openCashDetail(scope){cashScope=scope;cashDate=localISO();cashPeriod='today';cashCustomStart=cashDate;cashCustomEnd=cashDate;cashDetailsOpen=false;navigate({screen:'cashdetail',scope,period:cashPeriod,start:cashCustomStart,end:cashCustomEnd})}
@@ -1666,24 +1922,31 @@ function formatCompactDate(value){return new Intl.DateTimeFormat('es-PY',{day:'2
 function setCashPeriod(period){cashPeriod=period;cashDetailsOpen=false;if(period==='custom'){if(!cashCustomStart)cashCustomStart=localISO();if(!cashCustomEnd)cashCustomEnd=localISO()}renderCashDetail()}
 function setCashCustomDate(which,value){if(which==='start')cashCustomStart=value||localISO();else cashCustomEnd=value||localISO();cashPeriod='custom';cashDetailsOpen=false;renderCashDetail()}
 function toggleCashDetails(){cashDetailsOpen=!cashDetailsOpen;renderCashDetail()}
-function cashRowsForRange(scope,start,end){let rows=cashEntries.filter(e=>e.date>=start&&e.date<=end);if(scope!=='general')rows=rows.filter(e=>e.barberId===scope);return rows}
+function cashRowsForRange(scope,start,end){let rows=cashEntries.filter(e=>e.date>=start&&e.date<=end);if(scope==='productos')return rows.filter(e=>e.type==='producto');if(scope!=='general')return rows.filter(e=>e.barberId===scope&&e.type!=='producto');return rows}
 function cashRowsFor(scope,date){return cashRowsForRange(scope,date,date)}
 function cashTotalFor(scope,date){return cashRowsFor(scope,date).reduce((sum,e)=>sum+(Number(e.amount)||0),0)}
-function renderCashPicker(){syncCashFromAttendedAppointments();const grid=document.getElementById('cashPickerGrid');if(!grid)return;const generalCard=`<button type="button" class="cash-picker-card" onclick="openCashDetail('general')"><div class="cash-picker-visual"><div class="cash-picker-icon"><svg aria-hidden="true"><use href="#icon-cash" /></svg></div></div><div class="cash-picker-content"><strong>Caja general</strong><small>Servicios y productos</small></div></button>`;const barberCards=barbers.map(barber=>`<button type="button" class="cash-picker-card" onclick="openCashDetail('${barber.id}')"><div class="cash-picker-visual">${barber.photo?`<img src="${barber.photo}" alt="${escapeHtml(barber.name)}">`:'👤'}</div><div class="cash-picker-content"><strong>${escapeHtml(barber.name)}</strong><small>${escapeHtml(barber.role||'Barbero')}</small></div></button>`).join('');grid.innerHTML=generalCard+barberCards}
+function renderCashPicker(){
+  syncCashFromAttendedAppointments();
+  const grid=document.getElementById('cashPickerGrid');if(!grid)return;
+  const barberCards=barbers.filter(b=>!b.archived).map(barber=>`<button type="button" class="cash-picker-card" onclick="openCashDetail('${barber.id}')"><div class="cash-picker-visual">${barber.photo?`<img src="${escapeHtml(barber.photo)}" alt="${escapeHtml(barber.name)}">`:'👤'}</div><div class="cash-picker-content"><strong>${escapeHtml(barber.name)}</strong><small>${escapeHtml(barber.role||'Barbero')}</small></div></button>`).join('');
+  const productCard=`<button type="button" class="cash-picker-card" onclick="openCashDetail('productos')"><div class="cash-picker-visual"><div class="cash-picker-icon"><svg aria-hidden="true"><use href="#icon-products" /></svg></div></div><div class="cash-picker-content"><strong>Productos</strong><small>Solo ventas de productos</small></div></button>`;
+  const generalCard=`<button type="button" class="cash-picker-card" onclick="openCashDetail('general')"><div class="cash-picker-visual"><div class="cash-picker-icon"><svg aria-hidden="true"><use href="#icon-cash" /></svg></div></div><div class="cash-picker-content"><strong>Caja general</strong><small>Servicios y productos juntos</small></div></button>`;
+  grid.innerHTML=(barberCards?'<div class="cash-picker-group-label">Por barbero</div>'+barberCards:'')+'<div class="cash-picker-group-label">Productos</div>'+productCard+'<div class="cash-picker-group-label">General</div>'+generalCard;
+}
 function renderCashDetail(){
   syncCashFromAttendedAppointments();
   document.querySelectorAll('.cash-period-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.period===cashPeriod));
   const custom=document.getElementById('cashCustomPanel');if(custom)custom.classList.toggle('open',cashPeriod==='custom');
   const startInput=document.getElementById('cashStartDate'),endInput=document.getElementById('cashEndDate');if(startInput)startInput.value=cashCustomStart||localISO();if(endInput)endInput.value=cashCustomEnd||localISO();
-  const head=document.getElementById('cashDetailHead');if(head){if(cashScope==='general'){head.innerHTML=`<div><h2>Caja general</h2><p>Resultados de todos los barberos</p></div>`}else{const barber=barbers.find(b=>b.id===cashScope);head.innerHTML=`<div><h2>${escapeHtml(barber?barber.name:'Barbero')}</h2><p>Caja individual</p></div>`}}
+  const head=document.getElementById('cashDetailHead');if(head){if(cashScope==='general'){head.innerHTML=`<div><h2>Caja general</h2><p>Servicios de barberos y ventas de productos</p></div>`}else if(cashScope==='productos'){head.innerHTML=`<div><h2>Caja de productos</h2><p>Solo ingresos por ventas de productos</p></div>`}else{const barber=barbers.find(b=>b.id===cashScope);head.innerHTML=`<div><h2>${escapeHtml(barber?barber.name:'Barbero')}</h2><p>Caja individual · servicios realizados</p></div>`}}
   const range=cashRange();
   let rows=cashRowsForRange(cashScope,range.start,range.end);if(cashDetailsOpen)rows.sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')));
   const total=rows.reduce((sum,e)=>sum+(Number(e.amount)||0),0);const count=rows.length;
-  document.getElementById('cashCountLabel').textContent=cashScope==='general'?'Movimientos':'Clientes';document.getElementById('cashTotal').textContent=formatGs(total);document.getElementById('cashClients').textContent=String(count);document.getElementById('cashAverage').textContent=formatGs(count?Math.round(total/count):0);
+  document.getElementById('cashCountLabel').textContent=cashScope==='general'?'Movimientos':cashScope==='productos'?'Ventas':'Clientes';document.getElementById('cashTotal').textContent=formatGs(total);document.getElementById('cashClients').textContent=String(count);document.getElementById('cashAverage').textContent=formatGs(count?Math.round(total/count):0);
   const methods=['Efectivo','Transferencia','Tarjeta','Sin especificar'];document.getElementById('cashBreakdown').innerHTML=methods.map(method=>{const amount=rows.filter(e=>(e.payment||'Sin especificar')===method).reduce((sum,e)=>sum+(Number(e.amount)||0),0);return `<span class="cash-pill">${escapeHtml(method)}: <b>${formatGs(amount)}</b></span>`}).join('');
   const toggle=document.getElementById('cashDetailsToggle'),panel=document.getElementById('cashDetailsPanel');if(toggle)toggle.textContent=cashDetailsOpen?'Ocultar detalle':'Ver detalle';if(panel)panel.classList.toggle('open',cashDetailsOpen);
   document.getElementById('cashListTitle').textContent=`Movimientos (${count})`;document.getElementById('cashListSubtitle').textContent=range.label;
-  const list=document.getElementById('cashEntriesList');if(!cashDetailsOpen){list.replaceChildren();return}if(!rows.length){list.innerHTML='<div class="empty">Todavía no hay ingresos atendidos en este período.</div>';return}
+  const list=document.getElementById('cashEntriesList');if(!cashDetailsOpen){list.replaceChildren();return}if(!rows.length){list.innerHTML=cashScope==='productos'?'<div class="empty">No hay ventas de productos registradas en este período.</div>':'<div class="empty">Todavía no hay movimientos registrados en este período.</div>';return}
   list.innerHTML=rows.map(entry=>`<div class="cash-entry"><div class="cash-entry-top"><div class="cash-entry-main"><strong>${escapeHtml(entry.client||'Cliente')}</strong><small>${cashPeriod==='today'?'':formatCompactDate(entry.date)+' · '}${escapeHtml(entry.time||'')} · ${entry.type==='producto'?'Producto · '+escapeHtml(entry.quantity||1)+' unidad(es)':'Servicio · '+escapeHtml(entry.service||'Corte')}</small></div><div class="cash-amount">${formatGs(entry.amount)}</div></div><div class="cash-entry-foot"><select class="cash-payment" aria-label="Forma de pago" onchange="setCashPayment('${entry.id}',this.value)"><option ${entry.payment==='Efectivo'?'selected':''}>Efectivo</option><option ${entry.payment==='Transferencia'?'selected':''}>Transferencia</option><option ${entry.payment==='Tarjeta'?'selected':''}>Tarjeta</option><option ${!entry.payment||entry.payment==='Sin especificar'?'selected':''}>Sin especificar</option></select>${cashScope==='general'?`<span class="cash-barber-tag">${entry.type==='producto'?'Venta de producto':escapeHtml(cashBarberName(entry.barberId))}</span>`:''}</div></div>`).join('')
 }
 function setCashPayment(id,payment){const entry=cashEntries.find(e=>e.id===id);if(!entry)return;entry.payment=payment;saveData(STORAGE_CASH,cashEntries);renderCashDetail();showToast('Forma de pago actualizada')}
@@ -1702,11 +1965,48 @@ function renderProducts(){
   for(const e of sales)soldCounts.set(e.productId,(soldCounts.get(e.productId)||0)+(Number(e.quantity)||1));
   list.innerHTML=available.length?available.map(p=>{
     const stock=Math.max(0,Number(p.stock)||0),sold=soldCounts.get(p.id)||0,photo=p.photo&&String(p.photo).startsWith('data:image/')?`<img loading="lazy" src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}">`:'✂';
-    return `<article class="product-card"><div class="product-card-image">${photo}</div><div class="product-card-main"><span class="product-card-category">${escapeHtml(p.category||'Otro')}</span><h3>${escapeHtml(p.name)}</h3><span class="product-card-price">${formatGs(p.price)}</span><span class="product-card-cost">Costo: ${formatGs(p.cost)}<br>Ganancia: ${formatGs((Number(p.price)||0)-(Number(p.cost)||0))}</span><span class="product-card-stock ${stock<=2?'low':''}">Stock: ${stock} · Vendidos: ${sold}</span></div><div class="product-card-actions"><button class="primary-btn" type="button" onclick="openProductSale('${p.id}')" ${stock?'':'disabled'}>${stock?'Vender':'Sin stock'}</button><button class="secondary-btn" type="button" onclick="openProductForm('${p.id}')">Editar</button></div><div class="product-card-editrow"><button type="button" onclick="openProductDelete('${p.id}')">Eliminar producto</button></div></article>`;
+    return `<article class="product-card"><div class="product-card-image">${photo}</div><div class="product-card-main"><span class="product-card-category">${escapeHtml(p.category==='Perfume'?'Perfumes':(p.category||'Otro'))}</span><h3>${escapeHtml(p.name)}</h3><span class="product-card-price">${formatGs(p.price)}</span><span class="product-card-cost">Costo: ${formatGs(p.cost)}<br>Ganancia: ${formatGs((Number(p.price)||0)-(Number(p.cost)||0))}</span><span class="product-card-stock ${stock<=2?'low':''}">Stock: ${stock} · Vendidos: ${sold}</span></div><div class="product-card-actions"><button class="primary-btn" type="button" onclick="openProductSale('${p.id}')" ${stock?'':'disabled'}>${stock?'Vender':'Sin stock'}</button><button class="secondary-btn" type="button" onclick="openProductForm('${p.id}')">Editar</button></div><div class="product-card-editrow"><button type="button" onclick="openProductDelete('${p.id}')">Eliminar producto</button></div></article>`;
   }).join(''):'<div class="empty" style="grid-column:1/-1">No hay productos para mostrar. Tocá «Agregar» para cargar el primero.</div>';
   const recents=[...sales].sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).slice(0,12);
   document.getElementById('productSalesList').innerHTML=recents.length?recents.map(e=>`<div class="product-sale-history"><div><strong>${escapeHtml(e.productName||e.client||'Producto')} · ${Number(e.quantity)||1} unid.</strong><small>${escapeHtml(e.date||'')} ${escapeHtml(e.time||'')} · ${escapeHtml(e.payment||'Sin especificar')}</small></div><b>${formatGs(e.amount)}</b></div>`).join(''):'<div class="empty">Todavía no se registraron ventas de productos.</div>';
 }
+
+// Editor de imagen cuadrada: arrastre táctil, pellizcar zoom y control deslizante.
+let photoEditorTarget='',photoEditorImage=null,photoEditorUrl='',photoEditorZoomValue=1,photoEditorX=0,photoEditorY=0;
+const photoPointers=new Map();let photoLastGesture=null,photoEditorBusy=false;
+function renderBarberPhotoDraft(){const box=document.getElementById('barberPhotoBox');box.innerHTML=barberPhotoDraft&&barberPhotoDraft.startsWith('data:image/')?`<img src="${escapeHtml(barberPhotoDraft)}" alt="Foto del barbero">`:'👤'}
+function removeCurrentPhoto(kind){if(kind==='barber'){barberPhotoDraft='';renderBarberPhotoDraft();document.getElementById('barberPhoto').value=''}else{productPhotoDraft='';renderProductPhotoDraft();document.getElementById('productPhotoFile').value=''}}
+async function selectPhotoForEditor(input,kind){
+  const file=input.files?.[0];if(!file)return;
+  const limit=kind==='barber'?12:8;
+  if(!file.type.startsWith('image/')||file.size>limit*1024*1024){showToast(`Elegí una foto de hasta ${limit} MB`);input.value='';return}
+  try{await openPhotoEditor(file,kind)}catch(error){console.error(error);showToast('No se pudo abrir esa imagen');input.value=''}
+}
+function adjustCurrentPhoto(kind){const photo=kind==='barber'?barberPhotoDraft:productPhotoDraft;if(!photo){showToast('Primero elegí una foto');return}openPhotoEditor(photo,kind).catch(()=>showToast('No se pudo editar la foto'))}
+function photoEditorBounds(){if(!photoEditorImage)return {x:0,y:0};const w=photoEditorImage.naturalWidth,h=photoEditorImage.naturalHeight,fit=Math.max(560/w,560/h)*photoEditorZoomValue;return {x:Math.max(0,(w*fit-560)/2),y:Math.max(0,(h*fit-560)/2)}}
+function clampPhotoEditor(){const b=photoEditorBounds();photoEditorX=Math.max(-b.x,Math.min(b.x,photoEditorX));photoEditorY=Math.max(-b.y,Math.min(b.y,photoEditorY))}
+function drawPhotoEditor(){if(!photoEditorImage)return;clampPhotoEditor();const canvas=document.getElementById('photoEditorCanvas'),ctx=canvas.getContext('2d');if(!ctx)return;const im=photoEditorImage,w=im.naturalWidth,h=im.naturalHeight,scale=Math.max(560/w,560/h)*photoEditorZoomValue;ctx.clearRect(0,0,560,560);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,(560-w*scale)/2+photoEditorX,(560-h*scale)/2+photoEditorY,w*scale,h*scale)}
+async function openPhotoEditor(source,kind){
+  closePhotoEditor();photoEditorTarget=kind;photoEditorImage=null;photoEditorZoomValue=1;photoEditorX=photoEditorY=0;
+  photoEditorUrl=source instanceof File?URL.createObjectURL(source):String(source);
+  const image=new Image();image.decoding='async';
+  try{await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=photoEditorUrl;if(image.complete&&image.naturalWidth)resolve()});if(!image.naturalWidth)throw Error('Imagen vacía')}
+  catch(e){closePhotoEditor();throw e}
+  photoEditorImage=image;document.getElementById('photoEditorZoom').value='1';
+  document.getElementById('photoEditorTitle').textContent=kind==='barber'?'Ajustar foto del barbero':'Ajustar foto del producto';
+  document.getElementById('photoEditorModal').classList.add('open');drawPhotoEditor();
+}
+function closePhotoEditor(){document.getElementById('photoEditorModal').classList.remove('open');photoPointers.clear();photoLastGesture=null;photoEditorImage=null;photoEditorTarget='';if(photoEditorUrl.startsWith('blob:'))URL.revokeObjectURL(photoEditorUrl);photoEditorUrl=''}
+function setPhotoEditorZoom(v){photoEditorZoomValue=Math.max(1,Math.min(4,Number(v)||1));drawPhotoEditor()}
+function resetPhotoEditor(){photoEditorZoomValue=1;photoEditorX=photoEditorY=0;document.getElementById('photoEditorZoom').value='1';drawPhotoEditor()}
+function applyPhotoEditor(){if(!photoEditorImage||photoEditorBusy)return;photoEditorBusy=true;try{drawPhotoEditor();const photo=document.getElementById('photoEditorCanvas').toDataURL('image/jpeg',.81);if(photoEditorTarget==='barber'){barberPhotoDraft=photo;renderBarberPhotoDraft();document.getElementById('barberPhoto').value=''}else{productPhotoDraft=photo;renderProductPhotoDraft();document.getElementById('productPhotoFile').value=''}closePhotoEditor();showToast('Foto ajustada')}catch(error){console.error(error);showToast('No se pudo procesar la foto')}finally{photoEditorBusy=false}}function editorPointerData(){const points=[...photoPointers.values()];if(!points.length)return null;if(points.length===1)return {cx:points[0].x,cy:points[0].y,dist:0,count:1};return {cx:(points[0].x+points[1].x)/2,cy:(points[0].y+points[1].y)/2,dist:Math.hypot(points[1].x-points[0].x,points[1].y-points[0].y),count:2}}
+const photoArea=document.getElementById('photoEditorArea');
+photoArea.addEventListener('pointerdown',e=>{if(!photoEditorImage)return;e.preventDefault();photoArea.setPointerCapture(e.pointerId);photoPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});photoLastGesture=editorPointerData()});
+photoArea.addEventListener('pointermove',e=>{if(!photoPointers.has(e.pointerId)||!photoEditorImage)return;e.preventDefault();photoPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const next=editorPointerData(),prev=photoLastGesture;if(prev&&next&&prev.count===next.count){const ratio=560/photoArea.getBoundingClientRect().width;photoEditorX+=(next.cx-prev.cx)*ratio;photoEditorY+=(next.cy-prev.cy)*ratio;if(next.count===2&&prev.dist>1){const old=photoEditorZoomValue;photoEditorZoomValue=Math.max(1,Math.min(4,old*next.dist/prev.dist));const changed=photoEditorZoomValue/old;const px=(next.cx-photoArea.getBoundingClientRect().left)*ratio-280,py=(next.cy-photoArea.getBoundingClientRect().top)*ratio-280;photoEditorX=photoEditorX*changed+px*(1-changed);photoEditorY=photoEditorY*changed+py*(1-changed);document.getElementById('photoEditorZoom').value=String(photoEditorZoomValue)}}photoLastGesture=next;drawPhotoEditor()});
+function photoEndPointer(e){if(photoPointers.delete(e.pointerId))photoLastGesture=editorPointerData()}
+photoArea.addEventListener('pointerup',photoEndPointer);photoArea.addEventListener('pointercancel',photoEndPointer);photoArea.addEventListener('lostpointercapture',photoEndPointer);
+document.getElementById('photoEditorModal').addEventListener('click',e=>{if(e.target.id==='photoEditorModal')closePhotoEditor()});
+
 function renderProductPhotoDraft(){document.getElementById('productPhotoBox').innerHTML=productPhotoDraft&&String(productPhotoDraft).startsWith('data:image/')?`<img src="${escapeHtml(productPhotoDraft)}" alt="Vista previa del producto">`:'✂'}
 function openProductForm(id=''){
   const p=id?products.find(x=>x.id===id):null;if(id&&!p)return;
@@ -1714,7 +2014,7 @@ function openProductForm(id=''){
   document.getElementById('productId').value=p?.id||'';
   document.getElementById('productFormTitle').textContent=p?'Editar producto':'Nuevo producto';
   document.getElementById('productName').value=p?.name||'';
-  document.getElementById('productCategory').value=p?.category||'Cera';
+  document.getElementById('productCategory').value=p?.category==='Perfume'?'Perfumes':(p?.category||'Cera');
   if(![...document.getElementById('productCategory').options].some(o=>o.value===document.getElementById('productCategory').value))document.getElementById('productCategory').value='Otro';
   document.getElementById('productCost').value=p?.cost??'';
   document.getElementById('productPrice').value=p?.price??'';
@@ -1723,7 +2023,7 @@ function openProductForm(id=''){
   document.getElementById('productFormModal').classList.add('open');
 }
 function closeProductForm(){document.getElementById('productFormModal').classList.remove('open');document.getElementById('productPhotoFile').value='';}
-function previewProductPhoto(input){const file=input.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){showToast('Seleccioná una imagen');input.value='';return}if(file.size>8*1024*1024){showToast('La imagen no puede superar 8 MB');input.value='';return}const url=URL.createObjectURL(file),img=document.createElement('img');img.src=url;img.alt='Vista previa';img.onload=()=>URL.revokeObjectURL(url);img.onerror=()=>URL.revokeObjectURL(url);document.getElementById('productPhotoBox').replaceChildren(img)}
+function previewProductPhoto(input){selectPhotoForEditor(input,'product')}
 function compressProductPhoto(file){return new Promise((resolve,reject)=>{
   const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{URL.revokeObjectURL(url);try{
@@ -1741,8 +2041,7 @@ async function saveProductFromForm(event){
   if(!name||!validProductNumber(cost)||!validProductNumber(price)||!validProductNumber(stock)){showToast('Revisá nombre, precios y stock');return}
   const saveBtn=document.getElementById('productSaveBtn');if(saveBtn.disabled)return;saveBtn.disabled=true;
   try{
-    let photo=productPhotoDraft;const file=document.getElementById('productPhotoFile').files?.[0];
-    if(file){if(!file.type.startsWith('image/')||file.size>8*1024*1024)throw Error('Foto inválida');photo=await compressProductPhoto(file)}
+    const photo=productPhotoDraft;
     const data={id:existing?.id||crypto.randomUUID(),name,category,cost,price,stock,photo:photo||'',updatedAt:new Date().toISOString()};
     const next=existing?products.map(p=>p.id===existing.id?data:p):[...products,data];
     if(!commitStorageChanges([[STORAGE_PRODUCTS,next]]))throw Error('Almacenamiento lleno');
@@ -1767,9 +2066,9 @@ function saveProductSale(event){event.preventDefault();const p=products.find(x=>
   const now=new Date(),sale={id:crypto.randomUUID(),type:'producto',productId:p.id,productName:p.name,quantity:qty,unitPrice:p.price,unitCost:p.cost,amount:p.price*qty,costTotal:p.cost*qty,profit:(p.price-p.cost)*qty,barberId:null,client:p.name,service:'Venta de producto',date:localISO(now),time:`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,payment,createdAt:now.toISOString()};
   const nextProducts=products.map(item=>item.id===p.id?{...item,stock:Number(item.stock)-qty}:item),nextCash=[...cashEntries,sale];
   if(!commitStorageChanges([[STORAGE_PRODUCTS,nextProducts],[STORAGE_CASH,nextCash]])){showToast('No se guardó la venta; no se descontó stock');return}
-  products=nextProducts;cashEntries=nextCash;closeProductSale();renderProducts();showToast('Venta registrada en Caja general');
+  products=nextProducts;cashEntries=nextCash;closeProductSale();renderProducts();showToast('Venta registrada en Caja de productos y General');
 }
-function openProductDelete(id){const p=products.find(x=>x.id===id);if(!p)return;pendingDeleteProductId=id;document.getElementById('productDeleteMessage').textContent=`¿Eliminar «${p.name}» del catálogo? Las ventas anteriores seguirán registradas en Caja general.`;document.getElementById('productDeleteModal').classList.add('open')}
+function openProductDelete(id){const p=products.find(x=>x.id===id);if(!p)return;pendingDeleteProductId=id;document.getElementById('productDeleteMessage').textContent=`¿Eliminar «${p.name}» del catálogo? Las ventas anteriores seguirán registradas en Caja de productos y Caja general.`;document.getElementById('productDeleteModal').classList.add('open')}
 function closeProductDelete(){document.getElementById('productDeleteModal').classList.remove('open');pendingDeleteProductId=''}
 function confirmDeleteProduct(){if(!pendingDeleteProductId)return;const next=products.filter(p=>p.id!==pendingDeleteProductId);if(!commitStorageChanges([[STORAGE_PRODUCTS,next]])){showToast('No se pudo eliminar el producto');return}products=next;closeProductDelete();renderProducts();showToast('Producto eliminado; ventas conservadas')}
 document.getElementById('productForm').addEventListener('submit',saveProductFromForm);
@@ -1784,7 +2083,19 @@ function deleteService(id){const item=services.find(x=>x.id===id);if(!item||!con
 function syncAppointmentServices(){const select=document.getElementById('serviceInput');const current=select.value;select.innerHTML='<option value="">Seleccionar</option>'+services.map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} · ${formatGs(s.price)}</option>`).join('');if([...select.options].some(o=>o.value===current))select.value=current}
 document.getElementById('serviceInput').addEventListener('change',event=>{const service=getServiceByName(event.target.value);if(service)document.getElementById('durationInput').value=String(service.duration)});
 serviceForm.addEventListener('submit',event=>{event.preventDefault();const id=document.getElementById('serviceId').value;const data={id:id||crypto.randomUUID(),name:document.getElementById('serviceName').value.trim(),price:Number(document.getElementById('servicePrice').value),duration:Number(document.getElementById('serviceDuration').value),description:document.getElementById('serviceDescription').value.trim()};if(id){const index=services.findIndex(x=>x.id===id);if(index>=0)services[index]=data}else services.push(data);saveData(STORAGE_SERVICES,services);closeServiceModal();renderServices();syncAppointmentServices();showToast(id?'Servicio actualizado':'Servicio agregado')})
-function renderBarbers(){const grid=document.getElementById('barbersGrid');grid.innerHTML='';barbers.forEach(barber=>{const b=document.createElement('button');b.type='button';b.className='barber-card';b.onclick=()=>openAgenda(barber.id);b.innerHTML=`<div class="barber-photo">${barber.photo?`<img src="${barber.photo}" alt="${escapeHtml(barber.name)}">`:'👤'}</div><div class="barber-content"><strong>${escapeHtml(barber.name)}</strong><small>${escapeHtml(barber.role||'Barbero')}</small></div>`;grid.appendChild(b)});const add=document.createElement('button');add.type='button';add.className='add-card';add.onclick=openBarberModal;add.innerHTML='<div><span>＋</span>Agregar barbero</div>';grid.appendChild(add)}
+function renderBarbers(){
+  const grid=document.getElementById('barbersGrid');grid.innerHTML='';
+  barbers.filter(barber=>!barber.archived).forEach(barber=>{
+    const tile=document.createElement('div');tile.className='barber-tile';
+    const view=document.createElement('button');view.type='button';view.className='barber-card';view.onclick=()=>openAgenda(barber.id);
+    view.innerHTML=`<div class="barber-photo">${barber.photo?`<img src="${escapeHtml(barber.photo)}" alt="${escapeHtml(barber.name)}">`:'👤'}</div><div class="barber-content"><strong>${escapeHtml(barber.name)}</strong><small>${escapeHtml(barber.role||'Barbero')}</small></div>`;
+    const actions=document.createElement('div');actions.className='barber-tile-actions';
+    const edit=document.createElement('button');edit.type='button';edit.className='secondary-btn';edit.textContent='✎ Editar';edit.onclick=()=>openBarberModal(barber.id);
+    const del=document.createElement('button');del.type='button';del.className='danger-btn';del.textContent='Eliminar';del.onclick=()=>openBarberDelete(barber.id);
+    actions.append(edit,del);tile.append(view,actions);grid.appendChild(tile);
+  });
+  const add=document.createElement('button');add.type='button';add.className='add-card';add.onclick=()=>openBarberModal();add.innerHTML='<div><span>＋</span>Agregar barbero</div>';grid.appendChild(add);
+}
 function openAgenda(barberId){currentBarberId=barberId;selectedDate='';selectedTime='';viewMonth=startOfMonth(new Date());navigate({screen:'agenda',stage:'calendar',barberId,month:localISO(viewMonth)})}
 function renderAgendaHead(){const barber=barbers.find(x=>x.id===currentBarberId);if(!barber)return;document.getElementById('agendaHead').innerHTML=`<div class="agenda-avatar">${barber.photo?`<img src="${barber.photo}" alt="${escapeHtml(barber.name)}">`:'👤'}</div><div><h2>${escapeHtml(barber.name)}</h2><p>${escapeHtml(barber.role||'Barbero')} · Agenda de turnos</p></div>`}
 function renderCalendar(){
@@ -2055,7 +2366,7 @@ function buildClientProfiles(){
     if(!map.has(key))map.set(key,{key,name:a.client||'Cliente',phone:'',appointments:[]});
     const p=map.get(key);p.appointments.push(a);if(a.client&&a.client.length>p.name.length)p.name=a.client;if(a.phone)p.phone=a.phone;
   });
-  return [...map.values()].map(p=>{
+  return [...map.values()].filter(p=>!(clientMeta[p.key]&&clientMeta[p.key].deleted)).map(p=>{
     const attended=p.appointments.filter(a=>normalizeStatus(a)==='atendido').sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time));
     const last=attended.length?attended[attended.length-1]:null,category=clientCategory(attended),days=last?daysBetweenISO(last.date):null;
     const upcoming=p.appointments.filter(a=>normalizeStatus(a)==='pendiente'&&a.date>=localISO()).sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time))[0]||null;
@@ -2089,11 +2400,65 @@ function renderClientDetail(){
   document.getElementById('clientVisitCount').textContent=p.attended.length;document.getElementById('clientLastVisit').textContent=formatClientLastVisit(p);document.getElementById('clientFavoriteService').textContent=p.favoriteService;
   document.getElementById('clientNotesInput').value=(clientMeta[p.key]&&clientMeta[p.key].notes)||'';
   const wa=document.getElementById('clientWhatsAppBtn');wa.disabled=!p.phone;wa.textContent=p.phone?'WhatsApp':'Sin teléfono';
+  renderClientAppointmentReminder(p);
   const history=[...p.appointments].sort((a,b)=>(b.date+' '+b.time).localeCompare(a.date+' '+a.time));const list=document.getElementById('clientHistoryList');
   if(!history.length){list.innerHTML='<div class="empty">Todavía no hay historial.</div>';return}
   list.innerHTML=history.map(a=>{const status=normalizeStatus(a);return `<div class="client-history-item"><div class="client-history-top"><div><strong>${escapeHtml(formatCompactDate(a.date))} · ${escapeHtml(a.time)}</strong><small>${escapeHtml(a.service||'Servicio')} · ${escapeHtml(cashBarberName(a.barberId))}${a.notes?`<br>${escapeHtml(a.notes)}`:''}</small></div><span class="client-history-status ${status}">${statusLabel(status)}</span></div></div>`}).join('');
 }
 function saveClientNotes(){const p=getClientProfile(currentClientKey);if(!p)return;const notes=document.getElementById('clientNotesInput').value.trim();clientMeta[p.key]={...(clientMeta[p.key]||{}),notes,updatedAt:new Date().toISOString()};saveData(STORAGE_CLIENT_META,clientMeta);showToast('Notas del cliente guardadas')}
+
+// v3.14.2 — Gestionar fichas sin perder turnos, importes ni registros de Caja.
+function openClientEdit(){
+  const p=getClientProfile(currentClientKey);if(!p)return;
+  document.getElementById('clientEditName').value=p.name;
+  document.getElementById('clientEditPhone').value=p.phone||'';
+  document.getElementById('clientEditModal').classList.add('open');
+}
+function closeClientEdit(){document.getElementById('clientEditModal').classList.remove('open')}
+document.getElementById('clientEditForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const previous=getClientProfile(currentClientKey);if(!previous){closeClientEdit();return}
+  const name=document.getElementById('clientEditName').value.trim().replace(/\s+/g,' ');
+  const phone=document.getElementById('clientEditPhone').value.trim();
+  if(!name){showToast('Ingresá un nombre válido');return}
+  const nextKey=clientKeyFromName(name),oldKey=previous.key;
+  if(nextKey!==oldKey&&appointments.some(a=>clientKeyFromName(a.client)===nextKey)){
+    showToast('Ya existe un cliente con ese nombre');return;
+  }
+  const selectedIds=new Set(previous.appointments.map(a=>a.id));
+  const nextAppointments=appointments.map(a=>selectedIds.has(a.id)?{...a,client:name,phone}:a);
+  const nextCash=cashEntries.map(e=>e.appointmentId&&selectedIds.has(e.appointmentId)?{...e,client:name}:e);
+  const nextMeta={...clientMeta};
+  if(nextKey!==oldKey){
+    nextMeta[nextKey]={...(nextMeta[nextKey]||{}),...(nextMeta[oldKey]||{}),deleted:false,updatedAt:new Date().toISOString()};
+    delete nextMeta[oldKey];
+  }else if(nextMeta[oldKey]){
+    nextMeta[oldKey]={...nextMeta[oldKey],updatedAt:new Date().toISOString()};
+  }
+  const save=document.getElementById('clientEditSave');save.disabled=true;
+  try{
+    if(!commitStorageChanges([[STORAGE_APPOINTMENTS,nextAppointments],[STORAGE_CASH,nextCash],[STORAGE_CLIENT_META,nextMeta]]))throw Error('No se pudo almacenar');
+    appointments=nextAppointments;cashEntries=nextCash;clientMeta=nextMeta;
+    currentClientKey=nextKey;
+    history.replaceState({...history.state,clientKey:nextKey},'',location.href);
+    closeClientEdit();renderClientDetail();showToast('Cliente actualizado');
+  }catch(error){console.error('Editar cliente',error);showToast('No se pudo guardar. Comprobá el almacenamiento')}
+  finally{save.disabled=false}
+});
+function openClientDelete(){
+  const p=getClientProfile(currentClientKey);if(!p)return;
+  document.getElementById('clientDeleteDescription').textContent=`¿Quitar a ${p.name} de la lista de clientes? Sus turnos y los movimientos de Caja seguirán guardados. Si registrás otro turno con su nombre, volverá a aparecer en Clientes.`;
+  document.getElementById('clientDeleteModal').classList.add('open');
+}
+function closeClientDelete(){document.getElementById('clientDeleteModal').classList.remove('open')}
+function confirmDeleteClient(){
+  const p=getClientProfile(currentClientKey);if(!p){closeClientDelete();return}
+  const nextMeta={...clientMeta,[p.key]:{...(clientMeta[p.key]||{}),deleted:true,deletedAt:new Date().toISOString()}};
+  if(!commitStorageChanges([[STORAGE_CLIENT_META,nextMeta]])){showToast('No se pudo eliminar la ficha');return}
+  clientMeta=nextMeta;closeClientDelete();currentClientKey='';
+  history.replaceState({screen:'clients'},'',location.href);renderState({screen:'clients'});
+  showToast('Cliente quitado de la lista');
+}
 function normalizeWhatsAppPhone(phone){let d=String(phone||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('595'))return d;if(d.startsWith('0'))return'595'+d.slice(1);if(d.startsWith('9'))return'595'+d;return d}
 function contactCurrentClient(){
   const p=getClientProfile(currentClientKey);if(!p||!p.phone){showToast('Este cliente no tiene teléfono');return}
@@ -2103,11 +2468,84 @@ function contactCurrentClient(){
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
 }
 
+
+// v3.14.9 · Recordatorios de confirmación individuales; sin envíos automáticos.
+function isFuturePendingAppointment(item){
+  if(!item||normalizeStatus(item)!=='pendiente')return false;
+  const when=new Date(`${item.date}T${item.time}:00`).getTime();
+  return Number.isFinite(when)&&when>=Date.now();
+}
+function clientReminderAppointment(profile){
+  if(!profile)return null;
+  const pending=profile.appointments.filter(isFuturePendingAppointment)
+    .sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time));
+  return pending.find(a=>a.id===currentClientAppointmentId)||pending[0]||null;
+}
+function renderClientAppointmentReminder(profile){
+  const card=document.getElementById('clientAppointmentReminder');
+  const appointment=clientReminderAppointment(profile);
+  card.hidden=!appointment;
+  if(!appointment)return;
+  document.getElementById('clientAppointmentReminderInfo').innerHTML=
+    `<strong>${escapeHtml(formatDate(appointment.date))} · ${escapeHtml(appointment.time)} hs</strong>`+
+    `<div>${escapeHtml(appointment.service||'Servicio')} · ${escapeHtml(cashBarberName(appointment.barberId))}</div>`;
+  document.getElementById('clientAppointmentReminderHelp').textContent=profile.phone
+    ?'Se preparará un mensaje para '+profile.phone+'.'
+    :'Sin teléfono registrado. Editá el cliente para agregarlo antes de enviar.';
+}
+function createAppointmentReminderText(profile,appointment){
+  const shop=settings.businessName||DEFAULT_SETTINGS.businessName;
+  const barber=cashBarberName(appointment.barberId);
+  const service=appointment.service||'Servicio de barbería';
+  return `Hola ${profile.name} 👋\n\nTe escribimos de ${shop} para confirmar tu turno programado:\n\n📅 Fecha: ${formatDate(appointment.date)}\n🕒 Hora: ${appointment.time} hs\n💈 Servicio: ${service}\n✂️ Barbero: ${barber}\n\n¿Nos confirmás si vas a asistir a tu turno en esa fecha y hora? Por favor, respondé *Sí, confirmo* o avisános si necesitás cambiarlo.\n\n¡Muchas gracias!`;
+}
+function openAppointmentReminder(){
+  const profile=getClientProfile(currentClientKey),appointment=clientReminderAppointment(profile);
+  if(!profile||!appointment){showToast('No hay un turno pendiente próximo');return}
+  activeReminderAppointmentId=appointment.id;
+  const phone=normalizeWhatsAppPhone(profile.phone);
+  document.getElementById('appointmentReminderRecipient').textContent=
+    `${profile.name} · ${formatCompactDate(appointment.date)} · ${appointment.time} hs · ${phone?profile.phone:'Sin teléfono'}`;
+  document.getElementById('appointmentReminderMessage').value=createAppointmentReminderText(profile,appointment);
+  const send=document.getElementById('appointmentReminderSendBtn');
+  send.disabled=phone.length<8;
+  send.title=phone.length<8?'Agregá un teléfono válido desde Editar cliente':'';
+  document.getElementById('appointmentReminderModal').classList.add('open');
+  history.pushState({...history.state,reminderModal:true},'',location.href);
+}
+function closeAppointmentReminder(){
+  const modal=document.getElementById('appointmentReminderModal');
+  if(!modal.classList.contains('open'))return;
+  modal.classList.remove('open');activeReminderAppointmentId='';
+  if(history.state?.reminderModal)history.back();
+}
+function sendAppointmentReminder(){
+  const profile=getClientProfile(currentClientKey);
+  const appointment=profile?.appointments.find(a=>a.id===activeReminderAppointmentId);
+  if(!profile||!isFuturePendingAppointment(appointment)){showToast('El turno ya no está pendiente');closeAppointmentReminder();return}
+  const phone=normalizeWhatsAppPhone(profile.phone);
+  if(phone.length<8){showToast('Agregá un teléfono válido al cliente');return}
+  const message=document.getElementById('appointmentReminderMessage').value.trim();
+  if(!message){showToast('Escribí un mensaje de recordatorio');return}
+  const url=`https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  closeAppointmentReminder();
+  window.open(url,'_blank','noopener');
+}
+async function copyAppointmentReminder(){
+  const message=document.getElementById('appointmentReminderMessage').value.trim();
+  if(!message){showToast('Escribí un mensaje para copiar');return}
+  try{
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(message)}
+    else{const textarea=document.getElementById('appointmentReminderMessage');textarea.focus();textarea.select();if(!document.execCommand('copy'))throw Error('No se pudo copiar')}
+    showToast('Mensaje copiado');
+  }catch(error){showToast('No se pudo copiar. Seleccioná el texto manualmente')}
+}
+
 function renderFormSummary(){const barber=barbers.find(x=>x.id===currentBarberId);document.getElementById('formSummary').textContent=`${formatDate(selectedDate)} · ${selectedTime} · ${barber?barber.name:''}`}
 function normalizeStatus(item){return ['pendiente','atendido','cancelado'].includes(item.status)?item.status:'pendiente'}
 function statusLabel(status){return status==='atendido'?'ATENDIDO':status==='cancelado'?'CANCELADO':'PENDIENTE'}
 function setAppointmentFilter(filter){appointmentFilter=filter;document.querySelectorAll('.filter-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));renderAppointments()}
-function renderAppointments(){const list=document.getElementById('appointmentsList');document.getElementById('agendaDateLabel').textContent=formatDate(selectedDate);let filtered=appointments.filter(a=>a.barberId===currentBarberId&&a.date===selectedDate).sort((a,b)=>a.time.localeCompare(b.time));if(appointmentFilter!=='todos')filtered=filtered.filter(a=>normalizeStatus(a)===appointmentFilter);if(!filtered.length){list.innerHTML=`<div class="empty">${appointmentFilter==='todos'?'Todavía no hay turnos para esta fecha.':'No hay turnos con este estado.'}</div>`;return}list.innerHTML=filtered.map(item=>{const status=normalizeStatus(item);return `<div class="appointment"><div class="appointment-top"><strong>${escapeHtml(item.client)}</strong><span class="status status-${status}">${statusLabel(status)}</span></div><div class="appointment-main"><div class="appointment-time">${escapeHtml(item.time)}</div><div><small>${escapeHtml(item.service)} · ${escapeHtml(item.duration)} min${item.phone?`<br>${escapeHtml(item.phone)}`:''}</small></div></div><div class="appointment-actions"><button type="button" class="success-btn" ${status==='atendido'?'disabled':''} onclick="setAppointmentStatus('${item.id}','atendido')">✓ Atendido</button><button type="button" class="danger-btn" ${status==='cancelado'?'disabled':''} onclick="setAppointmentStatus('${item.id}','cancelado')">Cancelar</button></div></div>`}).join('')}
+function renderAppointments(){const list=document.getElementById('appointmentsList');document.getElementById('agendaDateLabel').textContent=formatDate(selectedDate);let filtered=appointments.filter(a=>a.barberId===currentBarberId&&a.date===selectedDate).sort((a,b)=>a.time.localeCompare(b.time));if(appointmentFilter!=='todos')filtered=filtered.filter(a=>normalizeStatus(a)===appointmentFilter);if(!filtered.length){list.innerHTML=`<div class="empty">${appointmentFilter==='todos'?'Todavía no hay turnos para esta fecha.':'No hay turnos con este estado.'}</div>`;return}list.innerHTML=filtered.map(item=>{const status=normalizeStatus(item);return `<div class="appointment"><div class="appointment-top"><strong>${escapeHtml(item.client)}</strong><span class="status status-${status}">${statusLabel(status)}</span></div><div class="appointment-main"><div class="appointment-time">${escapeHtml(item.time)}</div><div><small>${escapeHtml(item.service)} · ${escapeHtml(item.duration)} min${item.phone?`<br>${escapeHtml(item.phone)}`:''}</small></div></div><div class="appointment-actions"><button type="button" class="success-btn" ${status==='atendido'?'disabled':''} onclick="setAppointmentStatus('${item.id}','atendido')">✓ Atendido</button><button type="button" class="danger-btn" ${status==='cancelado'?'disabled':''} onclick="setAppointmentStatus('${item.id}','cancelado')">Cancelar</button></div><div class="appointment-profile-actions"><button class="secondary-btn" type="button" onclick="openClientDetailForAppointment('${item.id}')">👤 Ver perfil y recordatorio</button></div></div>`}).join('')}
 function setAppointmentStatus(id,status){const item=appointments.find(a=>a.id===id);if(!item)return;if(status==='cancelado'&&!confirm(`¿Cancelar el turno de ${item.client} a las ${item.time}?`))return;item.status=status;if(status==='atendido')registerCashForAppointment(item);if(status==='cancelado')removeCashForAppointment(item.id);saveData(STORAGE_APPOINTMENTS,appointments);renderSlots();renderAppointments();renderCalendar();showToast(status==='atendido'?'Atendido · ingreso agregado a caja':'Turno cancelado · ingreso retirado de caja')}
 
 appointmentForm.addEventListener('submit',event=>{
@@ -2115,24 +2553,58 @@ appointmentForm.addEventListener('submit',event=>{
   const appointment={id:crypto.randomUUID(),barberId:currentBarberId,date:selectedDate,time:selectedTime,client:document.getElementById('clientInput').value.trim(),phone:document.getElementById('phoneInput').value.trim(),service:selectedServiceName,servicePrice:selectedService?Number(selectedService.price)||0:0,duration,notes:document.getElementById('notesInput').value.trim(),status:'pendiente',createdAt:new Date().toISOString()};
   if(!isBusinessDay(appointment.date)){showToast('Ese día ya no está habilitado');history.back();return}
   if(appointmentHasConflict(appointment)){showToast('Ese turno se superpone con otro horario');return}
-  appointments.push(appointment);saveData(STORAGE_APPOINTMENTS,appointments);showToast('Turno guardado');appointmentForm.reset();history.back();
+  const newAppointments=[...appointments,appointment];
+  const key=clientKeyFromName(appointment.client),wasRemoved=clientMeta[key]?.deleted;
+  const nextMeta=wasRemoved?{...clientMeta,[key]:{...clientMeta[key],deleted:false,deletedAt:null,updatedAt:new Date().toISOString()}}:clientMeta;
+  const changes=[[STORAGE_APPOINTMENTS,newAppointments]];
+  if(wasRemoved)changes.push([STORAGE_CLIENT_META,nextMeta]);
+  if(!commitStorageChanges(changes)){showToast('No se pudo guardar el turno');return}
+  appointments=newAppointments;if(wasRemoved)clientMeta=nextMeta;
+  showToast('Turno guardado');appointmentForm.reset();history.back();
 })
-function openBarberModal(){barberForm.reset();document.getElementById('barberModal').classList.add('open')}
-function closeBarberModal(){document.getElementById('barberModal').classList.remove('open')}
-barberForm.addEventListener('submit',async event=>{
-  event.preventDefault();
-  const button=barberForm.querySelector('[type="submit"]');if(button.disabled)return;
+let editingBarberId='',barberPhotoDraft='',pendingDeleteBarberId='';
+function openBarberModal(id=''){
+  const existing=id?barbers.find(b=>b.id===id&&!b.archived):null;if(id&&!existing)return;
+  editingBarberId=existing?.id||'';barberForm.reset();
+  document.getElementById('barberModalTitle').textContent=existing?'Editar barbero':'Agregar barbero';
+  document.getElementById('barberSaveBtn').textContent=existing?'Guardar cambios':'Guardar barbero';
+  document.getElementById('barberName').value=existing?.name||'';
+  document.getElementById('barberRole').value=existing?.role||'';
+  barberPhotoDraft=existing?.photo||'';renderBarberPhotoDraft();
+  document.getElementById('barberModal').classList.add('open');
+}
+function closeBarberModal(){document.getElementById('barberModal').classList.remove('open');document.getElementById('barberPhoto').value=''}
+barberForm.addEventListener('submit',event=>{
+  event.preventDefault();const button=document.getElementById('barberSaveBtn');if(button.disabled)return;
+  const name=document.getElementById('barberName').value.trim(),role=document.getElementById('barberRole').value.trim()||'Barbero';
+  if(!name){showToast('Ingresá el nombre del barbero');return}
   button.disabled=true;
   try{
-    const file=document.getElementById('barberPhoto').files[0];
-    if(file&&file.size>12*1024*1024)throw new Error('La foto supera 12 MB');
-    const photo=file?await readImage(file):'';
-    const next=[...barbers,{id:crypto.randomUUID(),name:document.getElementById('barberName').value.trim(),role:document.getElementById('barberRole').value.trim()||'Barbero',photo}];
-    saveData(STORAGE_BARBERS,next);barbers=next;
-    closeBarberModal();renderBarbers();showToast('Barbero agregado');
-  }catch(error){console.error('Foto de barbero',error);showToast('No se pudo guardar. Probá con una foto más pequeña')}
+    const prev=editingBarberId?barbers.find(b=>b.id===editingBarberId):null;
+    const barber=prev?{...prev,name,role,photo:barberPhotoDraft}:{id:crypto.randomUUID(),name,role,photo:barberPhotoDraft};
+    const next=prev?barbers.map(b=>b.id===prev.id?barber:b):[...barbers,barber];
+    if(!commitStorageChanges([[STORAGE_BARBERS,next]]))throw Error('Sin almacenamiento');
+    barbers=next;closeBarberModal();renderBarbers();renderCashPicker();
+    if(currentBarberId===barber.id)renderAgendaHead();
+    showToast(prev?'Barbero actualizado':'Barbero agregado');
+  }catch(error){console.error('Guardar barbero',error);showToast('No se pudo guardar. Revisá el espacio disponible')}
   finally{button.disabled=false}
-})
+});
+function openBarberDelete(id){const barber=barbers.find(b=>b.id===id&&!b.archived);if(!barber)return;
+  pendingDeleteBarberId=id;
+  const current=localISO(),future=appointments.filter(a=>a.barberId===id&&a.date>=current&&normalizeStatus(a)==='pendiente').length;
+  document.getElementById('barberDeleteMessage').textContent=future?`${barber.name} tiene ${future} turno(s) pendiente(s) desde hoy. Antes de eliminarlo, atendé o cancelá esos turnos.`:`¿Eliminar a ${barber.name} de la lista de barberos? Sus turnos anteriores y movimientos de Caja permanecerán guardados en el historial.`;
+  document.querySelector('#barberDeleteModal .danger-btn').disabled=!!future;
+  document.getElementById('barberDeleteModal').classList.add('open');
+}
+function closeBarberDelete(){document.getElementById('barberDeleteModal').classList.remove('open');pendingDeleteBarberId=''}
+function confirmDeleteBarber(){const id=pendingDeleteBarberId;if(!id)return;
+  if(appointments.some(a=>a.barberId===id&&a.date>=localISO()&&normalizeStatus(a)==='pendiente')){showToast('Hay turnos pendientes');return}
+  const next=barbers.map(b=>b.id===id?{...b,archived:true}:b);
+  if(!commitStorageChanges([[STORAGE_BARBERS,next]])){showToast('No se pudo eliminar');return}
+  barbers=next;closeBarberDelete();renderBarbers();renderCashPicker();showToast('Barbero eliminado; historial conservado');
+}
+
 function readImage(file){
   // Reducir fotografías grandes antes de guardarlas evita pausas y falta de espacio local.
   return new Promise((resolve,reject)=>{
@@ -2179,22 +2651,50 @@ function closeExitConfirmModal(){
 function confirmExitKuimbae(){
   closeExitConfirmModal();
   exitWasConfirmed=true;
-  // Solo tras elegir Salir: volver fuera de las dos entradas propias (guardia + Inicio).
-  // Android decide si cerrar la PWA o volver a la pantalla anterior del navegador.
-  history.go(-2);
-  // Si el navegador bloquea la salida, permitir volver a usar Atrás.
-  setTimeout(()=>{if(document.visibilityState==='visible')exitWasConfirmed=false;},700);
-  if(window.matchMedia('(display-mode: standalone)').matches){try{window.close()}catch(e){/* El navegador puede impedirlo. */}}
+  // No podemos forzar el cierre de todas las PWA: dejar la interfaz fuera de uso
+  // hasta que el usuario vuelva a ingresar, sin tocar ningún dato almacenado.
+  document.getElementById('exitFinished').hidden=false;
+  document.body.classList.add('exit-finished');
+  document.getElementById('exitReopenBtn').focus({preventScroll:true});
+  // Intentar cerrar directamente solo cuando el navegador lo permite.
+  // Debe ejecutarse dentro del gesto real del usuario.
+  try{window.close()}catch(e){/* Los navegadores suelen bloquearlo. */}
+  // Retroceder las dos entradas creadas al iniciar, para que Atrás de Android
+  // pueda terminar de abandonar la app si el navegador no la cerró.
+  try{history.go(-2)}catch(e){/* El panel anterior sigue visible. */}
+}
+function reopenKuimbae(){
+  exitWasConfirmed=false;
+  document.getElementById('exitFinished').hidden=true;
+  document.body.classList.remove('exit-finished');
+  // Restaurar la protección de Atrás al regresar voluntariamente al sistema.
+  history.replaceState({exitGuard:true},'',location.href);
+  history.pushState({screen:'home'},'',location.href);
+  renderState({screen:'home'});
 }
 window.addEventListener('popstate',event=>{
   const state=event.state;
+  if(document.getElementById('appointmentReminderModal').classList.contains('open')){
+    document.getElementById('appointmentReminderModal').classList.remove('open');
+    activeReminderAppointmentId='';renderState(state||{screen:'clientdetail',clientKey:currentClientKey});return;
+  }
   if(exitWasConfirmed){return;}
+  // Si el usuario ya está en Inicio, Atrás debe ofrecer salir incluso
+  // cuando el navegador restaura otra entrada de Inicio de una sesión anterior.
+  if(state?.screen==='home'&&document.getElementById('screenHome').classList.contains('active')){
+    openExitConfirmModal();return;
+  }
   if(state&&state.exitGuard){
     history.pushState({screen:'home'},'',location.href);
     renderState({screen:'home'});
     // En modales previos, Atrás conserva su comportamiento natural de cerrar.
     if(document.getElementById('resetConfirmModal').classList.contains('open')){closeResetConfirmModal();return;}
     if(document.getElementById('restoreConfirmModal').classList.contains('open')){cancelRestoreBackup();return;}
+    if(document.getElementById('photoEditorModal').classList.contains('open')){closePhotoEditor();return;}
+    if(document.getElementById('clientEditModal').classList.contains('open')){closeClientEdit();return;}
+    if(document.getElementById('clientDeleteModal').classList.contains('open')){closeClientDelete();return;}
+    if(document.getElementById('barberDeleteModal').classList.contains('open')){closeBarberDelete();return;}
+    if(document.getElementById('barberModal').classList.contains('open')){closeBarberModal();return;}
     if(document.getElementById('productFormModal').classList.contains('open')){closeProductForm();return;}
     if(document.getElementById('productSaleModal').classList.contains('open')){closeProductSale();return;}
     if(document.getElementById('productDeleteModal').classList.contains('open')){closeProductDelete();return;}
@@ -2204,13 +2704,24 @@ window.addEventListener('popstate',event=>{
 });
 document.getElementById('exitConfirmModal').addEventListener('click',e=>{if(e.target.id==='exitConfirmModal')closeExitConfirmModal()});
 document.getElementById('restoreConfirmModal').addEventListener('click',e=>{if(e.target.id==='restoreConfirmModal')cancelRestoreBackup()});
+document.getElementById('appointmentReminderModal').addEventListener('click',e=>{if(e.target.id==='appointmentReminderModal')closeAppointmentReminder()});
 document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented)return;
   if(e.key==='Escape'){
-    if(document.getElementById('exitConfirmModal').classList.contains('open')){e.preventDefault();closeExitConfirmModal();}
-    if(document.getElementById('restoreConfirmModal').classList.contains('open')){e.preventDefault();cancelRestoreBackup();}
-    if(document.getElementById('productFormModal').classList.contains('open')){e.preventDefault();closeProductForm();}
-    if(document.getElementById('productSaleModal').classList.contains('open')){e.preventDefault();closeProductSale();}
-    if(document.getElementById('productDeleteModal').classList.contains('open')){e.preventDefault();closeProductDelete();}
+    if(document.getElementById('appointmentReminderModal').classList.contains('open')){e.preventDefault();closeAppointmentReminder();return;}
+    if(document.getElementById('exitConfirmModal').classList.contains('open')){e.preventDefault();closeExitConfirmModal();return;}
+    if(document.getElementById('restoreConfirmModal').classList.contains('open')){e.preventDefault();cancelRestoreBackup();return;}
+    if(document.getElementById('photoEditorModal').classList.contains('open')){e.preventDefault();closePhotoEditor();return;}
+    if(document.getElementById('clientEditModal').classList.contains('open')){e.preventDefault();closeClientEdit();return;}
+    if(document.getElementById('clientDeleteModal').classList.contains('open')){e.preventDefault();closeClientDelete();return;}
+    if(document.getElementById('barberDeleteModal').classList.contains('open')){e.preventDefault();closeBarberDelete();return;}
+    if(document.getElementById('barberModal').classList.contains('open')){e.preventDefault();closeBarberModal();return;}
+    if(document.getElementById('productFormModal').classList.contains('open')){e.preventDefault();closeProductForm();return;}
+    if(document.getElementById('productSaleModal').classList.contains('open')){e.preventDefault();closeProductSale();return;}
+    if(document.getElementById('productDeleteModal').classList.contains('open')){e.preventDefault();closeProductDelete();return;}
+    if(document.getElementById('screenHome').classList.contains('active')&&!document.getElementById('exitConfirmModal').classList.contains('open')){
+      e.preventDefault();openExitConfirmModal();return;
+    }
   }
 });
 applyBusinessSettings();
@@ -2218,15 +2729,15 @@ syncAppointmentServices();
 syncCashFromAttendedAppointments();
 history.replaceState({exitGuard:true},'',location.href);history.pushState({screen:'home'},'',location.href);renderState({screen:'home'});
 </script>
+
 <script>
-// La aplicación continúa funcionando normalmente en Acode; el modo instalable
-// y el guardado offline se activan solo desde HTTPS o localhost.
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .catch(error => console.warn('No se pudo activar el modo sin conexión:', error));
-  });
-}
+  // Kuimba'e Style v3.14.9 — instalación PWA y actualización de caché.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(error => console.warn('No se pudo registrar la PWA:', error));
+    });
+  }
 </script>
+
 </body>
 </html>
