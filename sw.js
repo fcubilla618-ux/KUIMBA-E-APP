@@ -1,5 +1,5 @@
-// Kuimba'e Style 3.13 — caché privado por origen, compatible con subcarpeta GitHub Pages.
-const CACHE_NAME = 'kuimbae-style-v3-13-pwa-01';
+// Kuimba'e Style 3.14.9 — caché privado por origen, compatible con subcarpeta GitHub Pages.
+const CACHE_NAME = 'kuimbae-style-v3-14-9-pwa-01';
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest', './logo-original.jpg',
   './logo.png', './icon-32.png', './icon-64.png', './icon-192.png',
